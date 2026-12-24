@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* While the web fonts load, text is shown in a system font resized to take the same room, so the page does not jump when they arrive. */
+@font-face { font-family: 'Inter Fallback'; src: local('Arial'), local('Helvetica'), local('Liberation Sans'); size-adjust: 104.7%; ascent-override: 92.5%; descent-override: 23%; line-gap-override: 0%; }
+@font-face { font-family: 'Space Grotesk Fallback'; src: local('Arial'), local('Helvetica'), local('Liberation Sans'); size-adjust: 102.2%; ascent-override: 96.2%; descent-override: 28.6%; line-gap-override: 0%; }
+
+:root {
+  --font-space-grotesk: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
+  --font-inter: 'Inter', 'Inter Fallback', sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #FBF8F4;
+  color: #25344A;
+}
+
+::selection {
+  background-color: #D96B44;
+  color: #ffffff;
+}
+
+/* iOS Safari zooms the whole page when you tap into a text box whose text is smaller than 16px, and then does not
+   zoom back out - which is what happens on the small text most of the app's inputs use. On a touch screen, text
+   boxes get 16px text; a mouse-and-keyboard computer is not affected at all. (!important because Tailwind's own
+   text-sm / text-xs classes would otherwise win.) */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="submit"]):not([type="button"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* A tablet or phone: every button and box in the floor plan editor is at least 44px tall, the size a fingertip or a pencil tip can hit without slipping. */
+@media (pointer: coarse) {
+  .fp-editor button,
+  .fp-editor select,
+  .fp-editor input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]) {
+    min-height: 44px;
+  }
+}

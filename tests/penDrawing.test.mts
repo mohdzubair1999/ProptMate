@@ -1,0 +1,15 @@
+import { readFileSync } from "node:fs";
+let pass = 0, fail = 0; const ok = (n: string, c: boolean, x: any = "") => { c ? pass++ : (fail++, console.log("FAIL:", n, JSON.stringify(x).slice(0, 300))); };
+const rd = (f: string) => readFileSync(f, "utf8");
+const ed = rd("app/dashboard/floor-plans/[propertyId]/floor-plan-editor.tsx");
+ok("a pencil stroke in draw mode is collected, not placed on press", /e\.pointerType === "pen"\) \{\s*const raw = svgToWorld\(e\);\s*if \(raw\) \{\s*penStrokeRef\.current = \{ id: e\.pointerId, pts: \[raw\] \};/.test(ed));
+ok("the stroke keeps growing while the pencil moves, and is shown as ink", /stroke\.pts\.push\(raw\);\s*setPenInk\(/.test(ed) && /data-testid="pen-ink"/.test(ed));
+ok("lifting the pencil squares the stroke up and puts the corners in the drawing; a tap still places one corner", /pathLength\(stroke\.pts\) < 0\.25\) \{\s*handleDrawPointerDown\(e\);/.test(ed) && /sketchToOutline\(stroke\.pts\)/.test(ed) && /setDrawPoints\(res\.points\)/.test(ed) && /setDrawMessage\(res\.reason\)/.test(ed));
+ok("a cancelled pointer drops the stroke", /touchDrawRef\.current = null;\s*penStrokeRef\.current = null;/.test(ed));
+ok("palm rejection: a touch while the pencil is down or just lifted, or a big flat contact, is ignored and never scrolls", /const big = \(e\.width \?\? 0\) >= 44 && \(e\.height \?\? 0\) >= 44;/.test(ed) && /penActive\(\) \|\| Date\.now\(\) - penUpAtRef\.current < 500 \|\| big/.test(ed) && /palmIdsRef\.current\.add\(e\.pointerId\)/.test(ed) && /claimed = penActive\(\)/.test(ed));
+ok("a pencil that vanished without lifting stops blocking touch after 3 seconds", /penDownRef\.current && Date\.now\(\) - penLastRef\.current < 3000/.test(ed));
+ok("the palm's later moves and lift are swallowed too", /palmIdsRef\.current\.has\(e\.pointerId\)\) \{ e\.stopPropagation\(\)/.test(ed) && /palmIdsRef\.current\.delete\(e\.pointerId\)/.test(ed));
+ok("two-finger pinch is still allowed (touch is only blocked near the pencil)", /touchPointersRef\.current\.size === 2/.test(ed));
+ok("a hint is shown on a tablet or after the pencil is first seen", /data-testid="pencil-tip"/.test(ed) && /\(penSeen \|\| coarse\)/.test(ed));
+ok("buttons are at least 44px tall on a touch screen", /\.fp-editor button/.test(rd("app/globals.css")) && /min-height: 44px/.test(rd("app/globals.css")) && /className="fp-editor"/.test(ed));
+console.log(`\npenDrawing: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

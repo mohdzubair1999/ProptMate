@@ -1,0 +1,21 @@
+import { readFileSync } from "node:fs";
+let pass = 0, fail = 0;
+const ok = (c: boolean, m: string) => { if (c) pass++; else { fail++; console.log("FAIL", m); } };
+const act = readFileSync("lib/actions/licensing.ts", "utf8");
+const page = readFileSync("app/dashboard/licensing/page.tsx", "utf8");
+const btn = readFileSync("components/licensing/LookupAllButton.tsx", "utf8");
+ok(/JSON\.stringify\(\{ epc: l\.epc, area: l\.area,/.test(act), "saved look-up keeps the area so the ward shows");
+const bulk = act.slice(act.indexOf("export async function lookupMissing"));
+ok(/requireStaff\(\)/.test(bulk), "bulk look-up needs a signed-in staff member");
+ok(/companyId: u\.companyId, archivedAt: null/.test(bulk), "bulk look-up is limited to the signed-in company");
+ok(/take: 4/.test(bulk), "bulk look-up works in small batches");
+ok(/lookupAt: null/.test(bulk) && /contains: '"area":'/.test(bulk), "picks properties never looked up or saved without area");
+ok(!/localAuthorityCode: null/.test(bulk), "a property with no council found is not picked again forever");
+ok(/checkRateLimit\(`bulklookup:/.test(bulk), "bulk look-up is rate limited");
+ok(/\.catch\(\(\) => false\)/.test(bulk), "one failing address does not stop the batch");
+ok(/LookupAllButton/.test(page), "button is on the Compliance page");
+ok(/guard\+\+ < 60/.test(btn) && /r\.done === 0/.test(btn), "button loop always ends");
+ok(/min-h-\[44px\]/.test(btn), "button is tap-sized");
+// the "use server" file must not export non-async things
+ok(!/export const|export function(?! )/.test(act.replace(/export async function/g, "")), "server file exports only async functions");
+console.log(`${pass} passed, ${fail} failed`); if (fail) process.exit(1);
