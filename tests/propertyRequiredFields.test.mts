@@ -1,0 +1,15 @@
+import { readFileSync } from "node:fs";
+let pass = 0, fail = 0;
+const ok = (c: boolean, m: string) => { if (c) pass++; else { fail++; console.log("FAIL", m); } };
+const act = readFileSync("lib/actions/properties.ts", "utf8");
+const nw = readFileSync("app/dashboard/properties/new/new-property-form.tsx", "utf8");
+const ed = readFileSync("app/dashboard/properties/[id]/edit/page.tsx", "utf8");
+const create = act.slice(act.indexOf("export async function createProperty"), act.indexOf("export async function updateProperty"));
+const upd = act.slice(act.indexOf("export async function updateProperty"));
+ok(/if \(!city\) return \{ error/.test(create) && /if \(!postcode\) return \{ error/.test(create), "create refuses a missing city or postcode");
+ok(create.indexOf("if (!postcode)") < create.indexOf("prisma.property.create"), "the check happens before saving");
+ok(/if \(!city\) throw/.test(upd) && /if \(!postcode\) throw/.test(upd), "update refuses a missing city or postcode");
+ok(upd.indexOf("if (!postcode)") < upd.indexOf("prisma.property.update"), "update check is before saving");
+ok(/name="city" required/.test(nw) && /name="postcode" required/.test(nw), "new form marks both required");
+ok(/name="city" required/.test(ed) && /name="postcode" required/.test(ed), "edit form marks both required");
+console.log(`${pass} passed, ${fail} failed`); if (fail) process.exit(1);

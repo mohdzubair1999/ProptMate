@@ -1,0 +1,14 @@
+import { readFileSync } from "node:fs";
+let pass = 0, fail = 0;
+const ok = (c: boolean, m: string) => { if (c) pass++; else { fail++; console.log("FAIL", m); } };
+const s = readFileSync("app/dashboard/properties/[id]/licensing-section.tsx", "utf8");
+const t = readFileSync("components/licensing/SectionTabs.tsx", "utf8");
+ok(/<SectionTabs tabs=\{\[/.test(s), "licensing section uses tabs");
+for (const k of ["licence", "apply", "register", "area"]) ok(new RegExp(`key: "${k}"`).test(s), `tab ${k} exists`);
+ok(s.indexOf('data-testid="licence-status"') < s.indexOf("<SectionTabs"), "the status banner stays above the tabs");
+ok(/applyType && status\.status !== "valid" && status\.status !== "not_required" \?/.test(s), "How to apply tab only when an application is needed");
+ok(/<LandlordRegisterCard/.test(s) && /<AreaCard/.test(s) && /<LicenceForm/.test(s) && /<ApplyGuide/.test(s) && /<EpcCard/.test(s), "nothing was dropped from the page");
+ok(/role="tablist"/.test(t) && /role="tab"/.test(t) && /role="tabpanel"/.test(t) && /aria-selected/.test(t), "tabs are accessible");
+ok(/hidden=\{active !== t\.key\}/.test(t) && /#tab-/.test(t), "panels stay in the page, and #tab-name opens one");
+ok(/min-h-\[44px\]/.test(t) && /overflow-x-auto/.test(t), "tabs are tap-sized and scroll on a phone");
+console.log(`${pass} passed, ${fail} failed`); if (fail) process.exit(1);

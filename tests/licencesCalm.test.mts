@@ -1,0 +1,15 @@
+import { readFileSync } from "node:fs";
+let pass = 0, fail = 0;
+const ok = (c: boolean, m: string) => { if (c) pass++; else { fail++; console.log("FAIL", m); } };
+const page = readFileSync("app/dashboard/licensing/page.tsx", "utf8");
+ok(!/>Expiry<\/span>/.test(page) && !/No end date/.test(page), "no repeated Property / Licence / Expiry / Status column strip or 'No end date' on every row");
+ok(/data-testid="row-licence"/.test(page), "each row has one licence line");
+ok(/flex items-start gap-4 px-5 py-4/.test(page), "rows are a simple two-part layout that works on a phone");
+ok(/data-testid="check-address-details"/.test(page) && page.indexOf("check-address-details") > page.indexOf("<LookupAllButton"), "the address check is tucked into a closed panel below the summary");
+ok(page.indexOf('data-testid="status-tiles"') < page.indexOf("<LookupAllButton"), "summary tiles come first");
+ok(/\{why \? <p/.test(page) && !/Council not set/.test(page), "a property not looked up shows one quiet line, not 'Council not set' plus more");
+ok(/\(facts\.band \|\| p\.councilTaxBand \|\| reg\) &&/.test(page), "no chips row when there is nothing to show");
+ok(!/data-testid="check-address-details"[^]*<details[^>]*open/.test(page.slice(page.indexOf("check-address-details"), page.indexOf("check-address-details") + 80)), "address check starts closed");
+const qc = readFileSync("app/dashboard/licensing/quick-check.tsx", "utf8");
+ok(!/<h2 className="font-display font-600 text-lg text-ink">Check any address/.test(qc), "no second heading inside the address check");
+console.log(`${pass} passed, ${fail} failed`); if (fail) process.exit(1);
